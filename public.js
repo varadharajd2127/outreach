@@ -9,7 +9,7 @@ function pubEvents(d){
 async function pubView(){
   const dyn=document.getElementById('dyn');
   if(typeof API_URL==='undefined'||API_URL.indexOf('PASTE_')===0){
-    dyn.innerHTML='<div class=card><small>Live events will appear here once the server link is set in js/config.js.</small></div>';return;}
+    dyn.innerHTML='<div class=card><small>Live events will appear here once the server link is set in config.js.</small></div>';return;}
   try{
     const d=await call('publicData');
     if(d.depts&&d.depts.length)document.getElementById('deptlist').innerHTML=d.depts.map(x=>`<div class=chk><b>${E(x.Dept)}</b><br><small>Venue: ${E(x.Venue)}</small></div>`).join('');
