@@ -1,0 +1,2 @@
+function pwView(){$('#main').innerHTML=`<div class=card><h3>Change password</h3>${ME.u.MustChange==='Y'?'<p>Please set a new password to continue.</p>':''}<input id=p1 type=password placeholder="Current password"><input id=p2 type=password placeholder="New password (8+ chars)"><button onclick=pwSave()>Save</button></div>`;}
+async function pwSave(){if(await run(call('changePw',$('#p1').value,$('#p2').value))){alert('Password changed');ME=await call('me');shell();}}

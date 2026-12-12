@@ -1,0 +1,27 @@
+function admin(){$('#main').innerHTML=`<div class=row><button class=l onclick=adUsers()>Users</button><button class=l onclick=adVenues()>Venues</button><button class=l onclick=adDates()>Dates</button><button class=l onclick=adPublic()>Public</button></div><div id=ad></div>`;adUsers();}
+const dOpts=all=>(all?'<option value=ALL>All departments</option>':'')+ME.depts.map(d=>`<option>${E(d.Dept)}</option>`).join('');
+const tOpts=all=>(all?'<option value=ALL>All teams</option>':'')+ME.teams.map(t=>`<option>${t}</option>`).join('');
+async function adUsers(){const us=await run(call('listUsers'));if(!us)return;
+  $('#ad').innerHTML=`<div class=card><h4>Create / update account</h4><input id=ue type=email placeholder=Email><input id=un placeholder=Name>
+  <select id=ur><option value=ADMIN>Outreach Coordinator</option><option value=LEADER>Department Leader</option><option value=TEAM selected>Team Leader</option></select>
+  <div class=row><select id=ud>${dOpts()}</select><select id=ut>${tOpts()}</select></div><input id=up placeholder="Temporary password (new accounts)"><button onclick=usave()>Save</button></div>
+  ${us.map(u=>`<div class=card><b>${E(u.Name)}</b> <small>${E(u.Email)}</small><br>${u.Role} ${E(u.Dept)} ${E(u.Team)} ${u.Active==='Y'?'':'<span class="b r">inactive</span>'}<br>
+  <button class=l onclick="uact('${E(u.Email)}','${u.Active==='Y'?'N':'Y'}')">${u.Active==='Y'?'Deactivate':'Activate'}</button><button class=l onclick="upw('${E(u.Email)}')">Reset password</button></div>`).join('')}`;}
+async function usave(){if(await run(call('saveUser',{email:$('#ue').value,name:$('#un').value,role:$('#ur').value,dept:$('#ud').value,team:$('#ut').value,pw:$('#up').value})))adUsers();}
+const uact=async(e,v)=>{if(await run(call('setActive',e,v)))adUsers();};
+const upw=async e=>{const p=prompt('New temporary password (6+ chars)');if(p&&await run(call('resetPw',e,p)))alert('Done');};
+function adVenues(){$('#ad').innerHTML=ME.depts.map((d,i)=>`<div class=card><b>${E(d.Dept)}</b><input id=v${i} value="${E(d.Venue)}"><button onclick="vsave(${i})">Save</button></div>`).join('');}
+const vsave=async i=>{if(await run(call('saveVenue',ME.depts[i].Dept,$('#v'+i).value))){ME=await call('me');alert('Saved');}};
+async function adDates(){const ds=await run(call('listDates'));if(!ds)return;
+  $('#ad').innerHTML=`<div class=card><h4>Open dates for events</h4><div class=row><div><label>From</label><input id=df type=date></div><div><label>To (optional)</label><input id=dt type=date></div></div>
+  <div class=row><select id=dd>${dOpts(1)}</select><select id=dtm>${tOpts(1)}</select></div><button onclick=dadd()>Add</button></div>
+  ${ds.map(d=>`<div class=chk>${d.Date} · ${E(d.Dept)} · ${E(d.Team)} <button class=l onclick="ddel('${d.Date}','${E(d.Dept)}','${d.Team}')">✕</button></div>`).join('')||'<p>No upcoming dates opened.</p>'}`;}
+async function dadd(){if(!$('#df').value)return alert('Pick a date');const n=await run(call('addDates',$('#df').value,$('#dt').value,$('#dd').value,$('#dtm').value));if(n!==undefined){alert(n+' date(s) added');adDates();}}
+const ddel=async(d,a,b)=>{await run(call('delDate',d,a,b));adDates();};
+async function adPublic(){const c=await run(call('getCfg')),url=location.origin+location.pathname+'?page=public';if(!c)return;
+  const t=[['public_events','Event list'],['public_chiefguest','Chief guest names'],['public_invitation','Invitations'],['public_photos','Photos (archived events)'],['public_report','Report PDFs (archived events)'],['public_stats','Statistics']];
+  $('#ad').innerHTML=`<div class=card><h4>What the public can see</h4>${t.map(x=>`<label class=chk><input type=checkbox id=${x[0]} ${c[x[0]]==='Y'?'checked':''}>${x[1]}</label>`).join('')}
+  <label>Documentation deadline (days after event)</label><input id=dl type=number value="${E(c.deadline_days)}"><button onclick=psave()>Save</button>
+  <p><small>Student names and attendance are never public.<br>Public link:<br>${E(url)}</small></p></div>`;}
+async function psave(){const o={deadline_days:$('#dl').value};['public_events','public_chiefguest','public_invitation','public_photos','public_report','public_stats'].forEach(k=>o[k]=$('#'+k).checked?'Y':'N');
+  if(await run(call('saveCfg',o)))alert('Saved');}
