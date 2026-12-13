@@ -18,7 +18,7 @@ async function adDates(){const ds=await run(call('listDates'));if(!ds)return;
   ${ds.map(d=>`<div class=chk>${d.Date} · ${E(d.Dept)} · ${E(d.Team)} <button class=l onclick="ddel('${d.Date}','${E(d.Dept)}','${d.Team}')">✕</button></div>`).join('')||'<p>No upcoming dates opened.</p>'}`;}
 async function dadd(){if(!$('#df').value)return alert('Pick a date');const n=await run(call('addDates',$('#df').value,$('#dt').value,$('#dd').value,$('#dtm').value));if(n!==undefined){alert(n+' date(s) added');adDates();}}
 const ddel=async(d,a,b)=>{await run(call('delDate',d,a,b));adDates();};
-async function adPublic(){const c=await run(call('getCfg')),url=location.origin+location.pathname+'?page=public';if(!c)return;
+async function adPublic(){const c=await run(call('getCfg')),url=location.origin+'/';if(!c)return;
   const t=[['public_events','Event list'],['public_chiefguest','Chief guest names'],['public_invitation','Invitations'],['public_photos','Photos (archived events)'],['public_report','Report PDFs (archived events)'],['public_stats','Statistics']];
   $('#ad').innerHTML=`<div class=card><h4>What the public can see</h4>${t.map(x=>`<label class=chk><input type=checkbox id=${x[0]} ${c[x[0]]==='Y'?'checked':''}>${x[1]}</label>`).join('')}
   <label>Documentation deadline (days after event)</label><input id=dl type=number value="${E(c.deadline_days)}"><button onclick=psave()>Save</button>
