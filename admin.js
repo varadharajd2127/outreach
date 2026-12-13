@@ -1,4 +1,4 @@
-function admin(){$('#main').innerHTML=`<div class=row><button class=l onclick=adUsers()>Users</button><button class=l onclick=adVenues()>Venues</button><button class=l onclick=adDates()>Dates</button><button class=l onclick=adPublic()>Public</button></div><div id=ad></div>`;adUsers();}
+function admin(){$('#main').innerHTML=`<div class=row><button class=l onclick=adUsers()>Users</button><button class=l onclick=adTeams()>Teams</button><button class=l onclick=adVenues()>Venues</button><button class=l onclick=adDates()>Dates</button><button class=l onclick=adPublic()>Public</button></div><div id=ad></div>`;adUsers();}
 const dOpts=all=>(all?'<option value=ALL>All departments</option>':'')+ME.depts.map(d=>`<option>${E(d.Dept)}</option>`).join('');
 const tOpts=all=>(all?'<option value=ALL>All teams</option>':'')+ME.teams.map(t=>`<option>${t}</option>`).join('');
 async function adUsers(){const us=await run(call('listUsers'));if(!us)return;
@@ -25,3 +25,13 @@ async function adPublic(){const c=await run(call('getCfg')),url=location.origin+
   <p><small>Student names and attendance are never public.<br>Public link:<br>${E(url)}</small></p></div>`;}
 async function psave(){const o={deadline_days:$('#dl').value};['public_events','public_chiefguest','public_invitation','public_photos','public_report','public_stats'].forEach(k=>o[k]=$('#'+k).checked?'Y':'N');
   if(await run(call('saveCfg',o)))alert('Saved');}
+
+function adTeams(){
+  $('#ad').innerHTML=`<div class=card><h4>Team names</h4><p class=muted>Rename teams here — students, events, accounts and open dates update automatically. Add a team with the button below. A team can only be removed if nothing uses it (rename it instead).</p>
+  <div id=tl></div><button type=button class=l onclick="tAdd()">+ Add team</button><button onclick=tSave()>Save teams</button></div>`;
+  ME.teams.forEach(t=>tAdd(t));}
+function tAdd(old){const r=document.createElement('div');r.className='row ic';r.dataset.old=old||'';
+  r.innerHTML=`<input value="${E(old||'')}" placeholder="Team name"><button type=button class=l onclick="this.parentNode.remove()">✕</button>`;$('#tl').appendChild(r);}
+async function tSave(){const list=[...$('#tl').children].map(r=>({old:r.dataset.old,name:r.children[0].value.trim()})).filter(x=>x.name);
+  if(!confirm('Save team changes? Existing students, events and accounts will be updated to the new names.'))return;
+  ov('Updating teams…');try{await call('saveTeams',list);ME=await call('me');ov();toast('Teams updated ✓');adTeams();}catch(e){ov();alert(e.message);}}

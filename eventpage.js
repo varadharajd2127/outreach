@@ -1,0 +1,66 @@
+/* Shared event page: public view for everyone, plus a staff panel for authorised logged-in staff */
+let ME=null,EV=[],D=null;
+const EID=new URLSearchParams(location.search).get('id')||'';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtDate=s=>{const p=s.split('-');return +p[2]+' '+MON[+p[1]-1]+' '+p[0];};
+const N=e=>({ID:e.ID,Name:e.Name,Dept:e.Dept,Team:e.Team,Date:e.Date,Start:e.Start,End:e.End,Venue:e.Venue,ChiefGuest:e.ChiefGuest,
+  Inv:e.Invitation||e.InvitationId||'',Photos:e.Photos||[],Report:e.Report||e.ReportId||'',Upcoming:e.Upcoming!==undefined?e.Upcoming:e.status==='Upcoming'});
+const notFound=m=>`<div class="card" style="text-align:center;margin-top:40px"><h3>Event not found</h3><p class=muted>${E(m||'This event is not available.')}</p><a class=btn href="index.html">← Back to home</a></div>`;
+
+function heroHtml(x){
+  return `<div class="evhero card">
+  <div class=evimg>${x.Inv?`<img src="${thumb(x.Inv,1000)}" onclick="lightbox('${thumb(x.Inv,1800)}')" alt="Invitation">`:'<div class=ev-ph><img src="/loyola.png" alt=""></div>'}</div>
+  <div class=evinfo><span class=tag>${E(x.Dept)} · ${E(x.Team)}</span> <span class="b ${x.Upcoming?'y':'g'}">${x.Upcoming?'Upcoming':'Completed'}</span>
+  <h1>${E(x.Name)}</h1>
+  <ul class=facts><li>🗓 <b>${fmtDate(x.Date)}</b></li><li>🕘 ${T12(x.Start)}${x.End?' – '+T12(x.End):''}</li><li>📍 ${E(x.Venue)}</li>${x.ChiefGuest?`<li>🎓 Chief guest: <b>${E(x.ChiefGuest)}</b></li>`:''}</ul>
+  <div class=btns>${x.Inv?`<a class="btn l" target=_blank href="${fl(x.Inv)}">Open invitation</a>`:''}${x.Report?`<a class=btn target=_blank href="${fl(x.Report)}">📄 Event report</a>`:''}<button class=l onclick=shareEv()>🔗 Share</button></div></div></div>`;}
+const galleryHtml=ph=>ph.length?`<div class=sec-h style="margin-top:34px"><h2>Event Gallery</h2></div><div class=gallery>${ph.map(p=>`<img loading=lazy src="${thumb(p,500)}" onclick="lightbox('${thumb(p,1800)}')" alt="Event photo">`).join('')}</div>`:'';
+function shareEv(){const u=location.href;if(navigator.share)navigator.share({title:document.title,url:u}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>toast('Link copied ✓'));else prompt('Copy this link',u);}
+
+async function evInit(){
+  const root=$('#ep');root.innerHTML=skel(2);D=null;
+  if(!EID){root.innerHTML=notFound();return;}
+  if(TOKEN){try{ME=await call('me');D=await call('eventDetail',EID);}catch(e){D=null;}}
+  $('#navbtn').innerHTML=ME?'<a class="btn sm" href="app.html">Dashboard</a>':'<a class="btn sm" href="login.html">Staff Login</a>';
+  if(D)return renderStaff();
+  try{const p=await call('publicEvent',EID);document.title=p.Name+' · School of Service Learning';root.innerHTML=heroHtml(N(p))+galleryHtml(p.Photos);}
+  catch(e){root.innerHTML=notFound(e.message);}
+}
+
+/* ---------- staff panel ---------- */
+const fileLink=(id,t)=>id?`<a target=_blank href="${fl(id)}">📎 ${t}</a>`:'<small class=muted>Not uploaded yet</small>';
+function renderStaff(){
+  const d=D,e=d.e,A=ME.u.Role==='ADMIN',ed=d.canEdit&&(e.Archived!=='Y'||A),dc=d.canEdit&&d.open&&e.Archived!=='Y';
+  document.title=e.Name+' · SSL Outreach';
+  const up=(inp,kind)=>dc?`<input id=${inp} type=file accept="application/pdf,image/*"><button onclick="upDoc('${kind}','${inp}')">⬆ Upload</button>`:'';
+  $('#ep').innerHTML=heroHtml(N(e))+`<div id=staff><div class=staffbar>🔒 Staff panel — visible only to authorised staff</div>
+  <div class=card><h4>Documentation status</h4>${badge(e)}</div>
+  <div class=card><h4>Event in-charges &amp; duties</h4><div id=ic></div>${ed?'<button onclick=saveIC()>Save in-charges</button>':''}</div>
+  <div class=card><h4>🖨 Attendance sheets (PDF)</h4><p class=muted>Download, print, get signatures at the event, then upload the scan or photo below.</p>
+  <label class=inl><input type=checkbox id=sg checked> Include staff in-charge signature line</label>
+  <div class=btns><button class=l onclick="sheetPdf('student')">⬇ Student sheet</button><button class=l onclick="sheetPdf('participant')">⬇ Participant sheet</button></div></div>
+  <div class=card><h4>1 · Student attendance</h4>${fileLink(e.StudentAttId,'View uploaded student attendance')}${dc?'<br>':''}${up('f1','student')}</div>
+  <div class=card><h4>2 · Participant attendance</h4>${fileLink(e.ParticipantAttId,'View uploaded participant attendance')}${dc?'<br>':''}${up('f2','participant')}</div>
+  <div class=card><h4>3 · Photos (exactly 4)</h4><div class=ph>${e.Photos.map(p=>`<img src="${thumb(p,500)}" onclick="lightbox('${thumb(p,1600)}')">`).join('')}</div>
+  ${dc?'<input id=pf type=file accept="image/*" multiple><button onclick=savePh()>⬆ Upload 4 photos</button>':''}</div>
+  <div class=card><h4>4 · Event report (PDF)</h4>${fileLink(e.ReportId,'Open report')}${dc?'<br><input id=rp type=file accept=application/pdf><button onclick=saveRep()>⬆ Upload report</button>':''}</div>
+  <div class=card>${ed&&e.status==='Ready to archive'?'<button onclick=arch()>📦 Move to archive</button>':''}
+  ${A&&e.Archived==='Y'?'<button class=l onclick=unarch()>Unarchive for corrections</button>':''}${A?`<button class=l onclick=hidePub()>${e.HidePublic==='Y'?'Show on public page':'Hide from public page'}</button>`:''}
+  ${!dc&&ed&&!d.open?'<p class=muted>Uploads open on the event date.</p>':''}<a class="btn l" href="app.html">← Back to dashboard</a></div></div>`;
+  icInit('ic',e.InCharges,d.students.map(s=>s.Name));}
+
+async function after(fn,ok,msg){ov(msg||'Saving…');try{await fn();ov();if(ok)toast(ok);evInit();}catch(e){ov();alert(e.message);}}
+const getSign=()=>{const c=$('#sg');return c?c.checked:true;};
+function sheetPdf(kind){const e=D.e;
+  if(kind==='student'&&!D.students.length)return alert('No students found for this team yet. Ask the department leader to upload the student list.');
+  pdfSheet({kind,event:e,dept:e.Dept,team:e.Team,students:D.students,sign:getSign(),blank:40});}
+const saveIC=()=>after(()=>call('setIncharges',EID,icGet('ic')),'In-charges saved');
+function upDoc(kind,inp){const f=$('#'+inp).files[0];if(!f)return alert('Choose a PDF or an image first');
+  after(async()=>call('uploadDoc',EID,kind,await rf(f)),'Uploaded ✓','Uploading…');}
+function savePh(){const f=$('#pf').files;if(f.length!==4)return alert('Please select exactly 4 photos');
+  after(async()=>call('savePhotos',EID,await Promise.all([...f].map(rf))),'Photos saved ✓','Uploading photos…');}
+function saveRep(){const f=$('#rp').files[0];if(!f)return alert('Choose a PDF');after(async()=>call('saveReport',EID,await rf(f)),'Report saved ✓','Uploading report…');}
+const arch=()=>confirm('Move this event to the archive?')&&after(()=>call('archive',EID),'Archived 📦');
+const unarch=()=>after(()=>call('unarchive',EID));
+const hidePub=()=>after(()=>call('togglePublic',EID));

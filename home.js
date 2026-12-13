@@ -1,12 +1,13 @@
 let HD=null;const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function evCard(e){
-  const p=e.Date.split('-');
-  return `<article class="ev reveal"><div class=ev-img>${e.Invitation?`<img loading=lazy src="${thumb(e.Invitation,700)}" onclick="lightbox('${thumb(e.Invitation,1600)}')" alt="Invitation">`:'<div class=ev-ph><img src="/loyola.png" alt=""></div>'}
+  const p=e.Date.split('-'),url="event.html?id="+encodeURIComponent(e.ID);
+  return `<article class="ev reveal" onclick="location.href='${url}'" style="cursor:pointer"><div class=ev-img>${e.Invitation?`<img loading=lazy src="${thumb(e.Invitation,700)}" alt="Invitation">`:'<div class=ev-ph><img src="/loyola.png" alt=""></div>'}
   <div class=ev-date><b>${+p[2]}</b><span>${MO[+p[1]-1]} ${p[0]}</span></div></div>
   <div class=ev-body><span class=tag>${E(e.Dept)} · ${E(e.Team)}</span><h3>${E(e.Name)}</h3>
   <p>🕘 ${T12(e.Start)}<br>📍 ${E(e.Venue)}${e.ChiefGuest?`<br>🎓 Chief guest: ${E(e.ChiefGuest)}`:''}</p>
-  ${e.Photos.length?`<div class=strip>${e.Photos.map(x=>`<img loading=lazy src="${thumb(x,300)}" onclick="lightbox('${thumb(x,1600)}')" alt="Event photo">`).join('')}</div>`:''}
-  ${e.Report?`<a class=lnk target=_blank href="${fl(e.Report)}">📄 Event report</a>`:''}</div></article>`;}
+  ${e.Photos.length?`<div class=strip>${e.Photos.slice(0,4).map(x=>`<img loading=lazy src="${thumb(x,300)}" alt="Event photo">`).join('')}</div>`:''}
+  <a class=lnk href="${url}">View details &rarr;</a></div></article>`;}
+const TI={Elders:'👴',Women:'👩',Children:'🧒',Youth:'🧑‍🎓',Health:'🩺'};
 const empty=t=>`<div class=empty style="grid-column:1/-1">${t}</div>`;
 function homeDraw(){
   const f=$('#hd').value,ev=HD.events.filter(e=>!f||e.Dept===f),
@@ -22,6 +23,7 @@ async function homeInit(){
     if(HD.depts&&HD.depts.length){
       $('#deptlist').innerHTML=HD.depts.map(x=>`<div class=dept><h4>${E(x.Dept)}</h4><p class=muted>📍 ${E(x.Venue)}</p></div>`).join('');
       $('#hd').innerHTML='<option value="">All departments</option>'+HD.depts.map(x=>`<option>${E(x.Dept)}</option>`).join('');}
+    if(HD.teams&&HD.teams.length)$('#teamgrid').innerHTML=HD.teams.map(t=>`<div class=team><i>${TI[t]||'🤝'}</i><b>${E(t)}</b></div>`).join('');
     const up=HD.events.filter(e=>e.Upcoming).length;
     $('#s1').dataset.count=HD.events.length;$('#s2').dataset.count=up;$('#s3').dataset.count=HD.events.length-up;
     countUps();homeDraw();

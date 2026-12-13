@@ -13,7 +13,7 @@ async function call(fn,...a){
   try{r=await (await fetch(API_URL,{method:'POST',body:JSON.stringify({t:TOKEN,fn:fn,a:a})})).json();}
   catch(e){bar(0);throw new Error('Cannot reach the server. Check your internet connection and the link in config.js.');}
   bar(0);
-  if(!r.ok){const m=String(r.error||'Error').replace(/^(Error: |Exception: )+/,'');if(m.includes('SESSION'))logout();throw new Error(m);}
+  if(!r.ok){const m=String(r.error||'Error').replace(/^(Error: |Exception: )+/,'');if(m.includes('SESSION')){store.removeItem('ssl_t');TOKEN='';if(document.body.dataset.auth)location.href='login.html';}throw new Error(m);}
   return r.data;}
 async function run(p){try{return await p}catch(e){alert(e.message)}}
 function ov(msg){let o=document.getElementById('ov');if(!o){o=document.createElement('div');o.id='ov';document.body.appendChild(o);}

@@ -2,7 +2,7 @@ async function stuView(){
   const m=$('#main');m.innerHTML=skel(3);const s=await run(call('listStudents'));if(!s)return;
   const up=ME.u.Role!=='TEAM',A=ME.u.Role==='ADMIN',g={};
   s.forEach(x=>{const k=x.Dept+'|'+x.Team;(g[k]=g[k]||[]).push(x);});window.G=g;window.GK=Object.keys(g).sort();
-  m.innerHTML=(up?`<div class=card><h4>Upload student list (CSV)</h4><p class=muted>Columns: <b>RegNo, Name, Team${A?', Department':''}</b>. Team: Elders, Women, Children, Youth or Health. Existing register numbers are updated.</p>
+  m.innerHTML=(up?`<div class=card><h4>Upload student list (CSV)</h4><p class=muted>Columns: <b>RegNo, Name, Team${A?', Department':''}</b>. Team: ${ME.teams.join(', ')}. Existing register numbers are updated.</p>
   ${A?`<label>Department (used when the CSV has no Department column)</label><select id=sdp>${ME.depts.map(d=>`<option>${E(d.Dept)}</option>`).join('')}</select>`:''}
   <input id=sf type=file accept=".csv,text/csv"><div class=btns><button onclick=stuUp()>⬆ Upload list</button><button class=l onclick=stuTpl()>Download template</button></div><div id=sr></div></div>`:'')
   +`<div class=card><h4>🖨 Attendance sheets (PDF)</h4><p class=muted>${s.length} students loaded. Open a team below to download its printable sheet.</p>

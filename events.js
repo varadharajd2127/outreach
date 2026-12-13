@@ -22,44 +22,8 @@ function icAdd(id,n,d){n=n||'';d=d||'';const names=window['N_'+id]||[],r=documen
   $('#'+id+'r').appendChild(r);}
 const icGet=id=>[...$('#'+id+'r').children].map(r=>({name:r.children[0].value.trim(),duty:r.children[1].value.trim()})).filter(x=>x.name);
 
-/* ----- event detail ----- */
-const fileLink=(id,t)=>id?`<a target=_blank href="${fl(id)}">📎 ${t}</a>`:'<small class=muted>Not uploaded yet</small>';
-async function evOpen(id){
-  const m=$('#main');m.innerHTML=skel(2);const d=await run(call('eventDetail',id));if(!d)return;D=d;
-  const e=d.e,A=ME.u.Role==='ADMIN',ed=d.canEdit&&(e.Archived!=='Y'||A),dc=d.canEdit&&d.open&&e.Archived!=='Y';
-  const up=(inp,kind)=>dc?`<input id=${inp} type=file accept="application/pdf,image/*"><button onclick="upDoc('${kind}','${inp}')">⬆ Upload</button>`:'';
-  m.innerHTML=`<button class=l onclick="go('events')">← Back to events</button>
-  <div class=card>${e.InvitationId?`<img class=inv src="${thumb(e.InvitationId,900)}" onclick="lightbox('${thumb(e.InvitationId,1800)}')" alt="Invitation">`:''}
-  <h3>${E(e.Name)}</h3><p>🗓 ${e.Date} · ${T12(e.Start)}${e.End?' – '+T12(e.End):''}<br>🏛 ${E(e.Dept)} / ${E(e.Team)}<br>📍 ${E(e.Venue)}<br>🎓 Chief guest: ${E(e.ChiefGuest||'—')}</p>
-  <p>${badge(e)}</p>${e.InvitationId?`<a target=_blank href="${fl(e.InvitationId)}">Open invitation</a>`:''}</div>
-  <div class=card><h4>Event in-charges &amp; duties</h4><div id=ic></div>${ed?'<button onclick=saveIC()>Save in-charges</button>':''}</div>
-  <div class=card><h4>🖨 Attendance sheets (PDF)</h4><p class=muted>Download, print, get signatures at the event, then upload the scan or photo below.</p>
-  <label class=inl><input type=checkbox id=sg checked> Include staff in-charge signature line</label>
-  <div class=btns><button class=l onclick="sheetPdf('student')">⬇ Student sheet</button><button class=l onclick="sheetPdf('participant')">⬇ Participant sheet</button></div></div>
-  <div class=card><h4>1 · Student attendance</h4>${fileLink(e.StudentAttId,'View uploaded student attendance')}${dc?'<br>':''}${up('f1','student')}</div>
-  <div class=card><h4>2 · Participant attendance</h4>${fileLink(e.ParticipantAttId,'View uploaded participant attendance')}${dc?'<br>':''}${up('f2','participant')}</div>
-  <div class=card><h4>3 · Photos (exactly 4)</h4><div class=ph>${e.Photos.map(p=>`<img src="${thumb(p,500)}" onclick="lightbox('${thumb(p,1600)}')">`).join('')}</div>
-  ${dc?'<input id=pf type=file accept="image/*" multiple><button onclick=savePh()>⬆ Upload 4 photos</button>':''}</div>
-  <div class=card><h4>4 · Event report (PDF)</h4>${fileLink(e.ReportId,'Open report')}${dc?'<br><input id=rp type=file accept=application/pdf><button onclick=saveRep()>⬆ Upload report</button>':''}</div>
-  <div class=card>${ed&&e.status==='Ready to archive'?'<button onclick=arch()>📦 Move to archive</button>':''}
-  ${A&&e.Archived==='Y'?'<button class=l onclick=unarch()>Unarchive for corrections</button>':''}${A?`<button class=l onclick=hidePub()>${e.HidePublic==='Y'?'Show on public page':'Hide from public page'}</button>`:''}
-  ${!dc&&ed&&!d.open?'<p class=muted>Uploads open on the event date.</p>':''}</div>`;
-  icInit('ic',e.InCharges,d.students.map(s=>s.Name));}
-
-async function after(fn,ok,msg){ov(msg||'Saving…');try{await fn();ov();if(ok)toast(ok);evOpen(D.e.ID);}catch(e){ov();alert(e.message);}}
-const getSign=()=>{const c=$('#sg');return c?c.checked:true;};
-function sheetPdf(kind){const e=D.e;
-  if(kind==='student'&&!D.students.length)return alert('No students found for this team yet. Ask the department leader to upload the student list.');
-  pdfSheet({kind,event:e,dept:e.Dept,team:e.Team,students:D.students,sign:getSign(),blank:40});}
-const saveIC=()=>after(()=>call('setIncharges',D.e.ID,icGet('ic')),'In-charges saved');
-function upDoc(kind,inp){const f=$('#'+inp).files[0];if(!f)return alert('Choose a PDF or an image first');
-  after(async()=>call('uploadDoc',D.e.ID,kind,await rf(f)),'Uploaded ✓','Uploading…');}
-function savePh(){const f=$('#pf').files;if(f.length!==4)return alert('Please select exactly 4 photos');
-  after(async()=>call('savePhotos',D.e.ID,await Promise.all([...f].map(rf))),'Photos saved ✓','Uploading photos…');}
-function saveRep(){const f=$('#rp').files[0];if(!f)return alert('Choose a PDF');after(async()=>call('saveReport',D.e.ID,await rf(f)),'Report saved ✓','Uploading report…');}
-const arch=()=>confirm('Move this event to the archive?')&&after(()=>call('archive',D.e.ID),'Archived 📦');
-const unarch=()=>after(()=>call('unarchive',D.e.ID));
-const hidePub=()=>after(()=>call('togglePublic',D.e.ID));
+/* ----- an event opens on its own page: event.html ----- */
+const evOpen=id=>{location.href='event.html?id='+id;};
 
 /* ----- new event ----- */
 async function newEv(){const A=ME.u.Role==='ADMIN';
