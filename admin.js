@@ -1,4 +1,4 @@
-function admin(){$('#main').innerHTML=`<div class=row><button class=l onclick=adUsers()>Users</button><button class=l onclick=adTeams()>Teams</button><button class=l onclick=adVenues()>Venues</button><button class=l onclick=adDates()>Dates</button><button class=l onclick=adPublic()>Public</button></div><div id=ad></div>`;adUsers();}
+function admin(){$('#main').innerHTML=`<div class=row><button class=l onclick=adUsers()>Users</button><button class=l onclick=adTeams()>Teams</button><button class=l onclick=adVenues()>Venues</button><button class=l onclick=adDrive()>Drive</button><button class=l onclick=adDates()>Dates</button><button class=l onclick=adPublic()>Public</button></div><div id=ad></div>`;adUsers();}
 const dOpts=all=>(all?'<option value=ALL>All departments</option>':'')+ME.depts.map(d=>`<option>${E(d.Dept)}</option>`).join('');
 const tOpts=all=>(all?'<option value=ALL>All teams</option>':'')+ME.teams.map(t=>`<option>${t}</option>`).join('');
 async function adUsers(){const us=await run(call('listUsers'));if(!us)return;
@@ -35,3 +35,15 @@ function tAdd(old){const r=document.createElement('div');r.className='row ic';r.
 async function tSave(){const list=[...$('#tl').children].map(r=>({old:r.dataset.old,name:r.children[0].value.trim()})).filter(x=>x.name);
   if(!confirm('Save team changes? Existing students, events and accounts will be updated to the new names.'))return;
   ov('Updating teams…');try{await call('saveTeams',list);ME=await call('me');ov();toast('Teams updated ✓');adTeams();}catch(e){ov();alert(e.message);}}
+
+async function adDrive(){
+  $('#ad').innerHTML=skel(1);const d=await run(call('getDrive'));if(!d)return;
+  $('#ad').innerHTML=`<div class=card><h4>📁 Google Drive storage</h4>
+  <p>Files are saved by the account: <b>${E(d.runAs)}</b></p>
+  <p>Current folder: ${d.ok?`<a target=_blank href="${E(d.url)}">📁 ${E(d.name)}</a>`:`<span class=warn>${E(d.error||'Not set yet – a default folder will be created in the account above.')}</span>`}</p>
+  <label>Paste the Drive folder link</label><input id=dfl placeholder="https://drive.google.com/drive/folders/…"><button onclick=dfSave()>Save folder</button>
+  <p class=muted>The folder must be owned by, or shared as <b>Editor</b> with, the account shown above. Event folders are created inside it as Year / Department / Team / Event.</p></div>
+  <div class=card><h4>👤 File ownership (optional)</h4><p class=muted>Give ownership of every uploaded file and folder to one person (same college domain only), e.g. the staff in-charge. Leave empty to keep files owned by ${E(d.runAs)}.</p>
+  <p>Current owner: <b>${E(d.owner||d.runAs)}</b></p><input id=dfo type=email placeholder="staff.incharge@loyolacollege.edu" value="${E(d.owner||'')}"><button onclick=doSave()>Save owner</button></div>`;}
+async function doSave(){ov('Testing ownership transfer…');try{await call('setDriveOwner',$('#dfo').value);ov();toast('Owner saved ✓');adDrive();}catch(e){ov();alert(e.message);}}
+async function dfSave(){ov('Checking folder…');try{await call('setDriveFolder',$('#dfl').value);ov();toast('Folder saved ✓');adDrive();}catch(e){ov();alert(e.message);}}
