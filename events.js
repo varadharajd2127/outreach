@@ -41,5 +41,5 @@ async function nfill(){const A=ME.u.Role==='ADMIN',dept=A?$('#nd').value:ME.u.De
     const n=s=>String(s||'').trim().toLowerCase();
     icInit('nic',[],st.filter(s=>n(s.Dept)===n(dept)&&n(s.Team)===n(team)).map(s=>s.Name));}catch(e){alert(e.message);}}
 async function nsave(){const A=ME.u.Role==='ADMIN',f=$('#ni').files[0];ov('Creating event…');
-  try{const inv=f?await rf(f):null;await call('createEvent',{dept:A?$('#nd').value:'',team:A?$('#nt').value:'',name:$('#nn').value,date:$('#ndt').value,start:$('#ns').value,end:$('#ne').value,chief:$('#nc').value,incharges:icGet('nic'),invitation:inv});
-    ov();toast('Event created ✓');go('events');}catch(e){ov();alert(e.message);}}
+  try{const inv=f?await rf(f):null;const r=await call('createEvent',{dept:A?$('#nd').value:'',team:A?$('#nt').value:'',name:$('#nn').value,date:$('#ndt').value,start:$('#ns').value,end:$('#ne').value,chief:$('#nc').value,incharges:icGet('nic'),invitation:inv});
+    ov();if(r&&r.warn)alert(r.warn);else toast('Event created ✓');go('events');}catch(e){ov();alert(e.message);}}
