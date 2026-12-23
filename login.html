@@ -4,6 +4,7 @@
 <link rel="icon" href="/loyola.png" type="image/png"><link rel="apple-touch-icon" href="/loyola.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="style.css"></head>
 <body>
 <div class="login-wrap">
@@ -17,9 +18,9 @@
 <div class="login-card">
 <h2>Staff sign in</h2><p class="lead">Choose your role and sign in with the account created by the Outreach Coordinator.</p>
 <div class="roles">
-<label class="role"><input type="radio" name="role" value="ADMIN"><span><i>🛡️</i>Outreach Coordinator</span></label>
-<label class="role"><input type="radio" name="role" value="LEADER"><span><i>🏛️</i>Department Leader</span></label>
-<label class="role"><input type="radio" name="role" value="TEAM" checked><span><i>👥</i>Team Leader</span></label>
+<label class="role"><input type="radio" name="role" value="ADMIN"><span><i class="fa-solid fa-user-shield"></i>Outreach Coordinator</span></label>
+<label class="role"><input type="radio" name="role" value="LEADER"><span><i class="fa-solid fa-building-columns"></i>Department Leader</span></label>
+<label class="role"><input type="radio" name="role" value="TEAM" checked><span><i class="fa-solid fa-people-group"></i>Team Leader</span></label>
 </div>
 <label for="le">Email</label><input id="le" type="email" placeholder="you@loyolacollege.edu" autocomplete="username">
 <label for="lp">Password</label><div class="pw"><input id="lp" type="password" placeholder="Your password" autocomplete="current-password"><button type="button" id="tp" onclick="togglePw()">Show</button></div>

@@ -12,7 +12,7 @@ function heroHtml(x){
   <div class=evimg>${x.Inv?`<img src="${thumb(x.Inv,1000)}" onclick="lightbox('${thumb(x.Inv,1800)}')" alt="Invitation">`:'<div class=ev-ph><img src="/loyola.png" alt=""></div>'}</div>
   <div class=evinfo><span class=tag>${E(x.Dept)} · ${E(x.Team)}</span> <span class="b ${x.Upcoming?'y':'g'}">${x.Upcoming?'Upcoming':'Completed'}</span>
   <h1>${E(x.Name)}</h1>
-  <ul class=facts><li>🗓 <b>${fmtDate(x.Date)}</b></li><li>🕘 ${T12(x.Start)}${x.End?' – '+T12(x.End):''}</li><li>📍 ${E(x.Venue)}</li>${x.ChiefGuest?`<li>🎓 Chief guest: <b>${E(x.ChiefGuest)}</b></li>`:''}</ul>
+  <ul class=facts><li><i class="fa-solid fa-calendar-day"></i> <b>${fmtDate(x.Date)}</b></li><li><i class="fa-solid fa-clock"></i> ${T12(x.Start)}${x.End?' – '+T12(x.End):''}</li><li><i class="fa-solid fa-location-dot"></i> ${E(x.Venue)}</li>${x.ChiefGuest?`<li><i class="fa-solid fa-user-tie"></i> Chief guest: <b>${E(x.ChiefGuest)}</b></li>`:''}</ul>
   <div class=btns>${x.Inv?`<a class="btn l" target=_blank href="${fl(x.Inv)}">Open invitation</a>`:''}${x.Report?`<a class=btn target=_blank href="${fl(x.Report)}">📄 Event report</a>`:''}<button class=l onclick=shareEv()>🔗 Share</button></div></div></div>`;}
 const galleryHtml=ph=>ph.length?`<div class=sec-h style="margin-top:34px"><h2>Event Gallery</h2></div><div class=gallery>${ph.map(p=>`<img loading=lazy src="${thumb(p,500)}" onclick="lightbox('${thumb(p,1800)}')" alt="Event photo">`).join('')}</div>`:'';
 function shareEv(){const u=location.href;if(navigator.share)navigator.share({title:document.title,url:u}).catch(()=>{});
@@ -37,9 +37,8 @@ function renderStaff(){
   $('#ep').innerHTML=heroHtml(N(e))+`<div id=staff><div class=staffbar>🔒 Staff panel — visible only to authorised staff</div>
   <div class=card><h4>Documentation status</h4>${badge(e)}</div>
   <div class=card><h4>Event in-charges &amp; duties</h4><div id=ic></div>${ed?'<button onclick=saveIC()>Save in-charges</button>':''}</div>
-  <div class=card><h4>🖨 Attendance sheets (PDF)</h4><p class=muted>Download, print, get signatures at the event, then upload the scan or photo below.</p>
-  <label class=inl><input type=checkbox id=sg checked> Include staff in-charge signature line</label>
-  <div class=btns><button class=l onclick="sheetPdf('student')">⬇ Student sheet</button><button class=l onclick="sheetPdf('participant')">⬇ Participant sheet</button></div></div>
+  <div class=card><h4><i class="fa-solid fa-print"></i> Attendance sheets (PDF)</h4><p class=muted>Choose the columns you need, download and print, get signatures at the event, then upload the scan or photo below.</p>
+  <div class=btns><button class=l onclick="sheetPdf('student')"><i class="fa-solid fa-file-pdf"></i> Student sheet</button><button class=l onclick="sheetPdf('participant')"><i class="fa-solid fa-file-pdf"></i> Participant sheet</button></div></div>
   <div class=card><h4>1 · Student attendance</h4>${fileLink(e.StudentAttId,'View uploaded student attendance')}${dc?'<br>':''}${up('f1','student')}</div>
   <div class=card><h4>2 · Participant attendance</h4>${fileLink(e.ParticipantAttId,'View uploaded participant attendance')}${dc?'<br>':''}${up('f2','participant')}</div>
   <div class=card><h4>3 · Photos (exactly 4)</h4><div class=ph>${e.Photos.map(p=>`<img src="${thumb(p,500)}" onclick="lightbox('${thumb(p,1600)}')">`).join('')}</div>
@@ -51,10 +50,9 @@ function renderStaff(){
   icInit('ic',e.InCharges,d.students.map(s=>s.Name));}
 
 async function after(fn,ok,msg){ov(msg||'Saving…');try{await fn();ov();if(ok)toast(ok);evInit();}catch(e){ov();alert(e.message);}}
-const getSign=()=>{const c=$('#sg');return c?c.checked:true;};
 function sheetPdf(kind){const e=D.e;
   if(kind==='student'&&!D.students.length)return alert('No students found for this team yet. Ask the department leader to upload the student list.');
-  pdfSheet({kind,event:e,dept:e.Dept,team:e.Team,students:D.students,sign:getSign(),blank:40});}
+  sheetDialog({kind,event:e,dept:e.Dept,team:e.Team,students:D.students});}
 const saveIC=()=>after(()=>call('setIncharges',EID,icGet('ic')),'In-charges saved');
 function upDoc(kind,inp){const f=$('#'+inp).files[0];if(!f)return alert('Choose a PDF or an image first');
   after(async()=>call('uploadDoc',EID,kind,await rf(f)),'Uploaded ✓','Uploading…');}

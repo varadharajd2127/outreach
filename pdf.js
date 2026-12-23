@@ -1,19 +1,25 @@
-/* Attendance sheet PDF: Loyola logo header, event details, signature table, optional staff in-charge sign-off */
+/* Attendance sheets: options dialog + PDF (Loyola logo header, serial numbers, extra columns, staff in-charge signature) */
 let LOGO=null;
 function loadLogo(){
   if(LOGO||typeof Image==='undefined')return Promise.resolve(LOGO);
   return new Promise(r=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
     c.getContext('2d').drawImage(im,0,0);LOGO={d:c.toDataURL('image/png'),w:im.width,h:im.height};r(LOGO);};im.onerror=()=>r(null);im.src='/loyola.png';});
 }
+const SHEET_COLS=['Age','Gender','Class / Year','Contact No.','Address','Remarks'];
+const colW=n=>({'Age':16,'Gender':22,'Class / Year':28,'Contact No.':32,'Address':48,'Remarks':36}[n]||34);
+
 async function pdfSheet(o){
   if(!(window.jspdf&&window.jspdf.jsPDF))return alert('The PDF tool could not load. Please check your internet connection and try again.');
-  const L=await loadLogo(),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=14,e=o.event||{},isS=o.kind==='student';
+  const L=await loadLogo(),isS=o.kind==='student',extra=o.extra||[],e=o.event||{},M=14;
+  const land=(isS?3:2)+extra.length+1>6;
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:land?'landscape':'portrait'}),W=land?297:210,H=land?210:297;
+  const signAll=!!o.signAll,sign=!!o.sign||signAll,blank='______________________';
   const title=isS?'STUDENT ATTENDANCE SHEET':'PARTICIPANT ATTENDANCE SHEET';
-  const blank='______________________';
-  const head=isS?[['S.No','Register No.','Name of Student','Signature']]:[['S.No','Name of Participant','Age / Gender','Contact No.','Signature']];
-  const body=isS?o.students.map((s,i)=>[i+1,s.RegNo,s.Name,'']):Array.from({length:o.blank||40},(_,i)=>[i+1,'','','','']);
-  const cols=isS?{0:{cellWidth:14,halign:'center'},1:{cellWidth:38},2:{cellWidth:'auto'},3:{cellWidth:52}}
-                :{0:{cellWidth:14,halign:'center'},1:{cellWidth:'auto'},2:{cellWidth:30},3:{cellWidth:34},4:{cellWidth:42}};
+  const head=[['S.No'].concat(isS?['Register No.','Name of Student']:['Name of Participant'],extra,['Signature'])];
+  const body=(isS?o.students:Array.from({length:o.blank||40})).map((s,i)=>[i+1].concat(isS?[s.RegNo,s.Name]:[''],extra.map(()=>''),['']));
+  const cols={0:{cellWidth:14,halign:'center'}};let k=1;
+  if(isS){cols[k++]={cellWidth:36};cols[k++]={cellWidth:'auto'};}else cols[k++]={cellWidth:'auto'};
+  extra.forEach(x=>{cols[k++]={cellWidth:colW(x)};});cols[k]={cellWidth:isS?46:42};
 
   const drawHead=()=>{
     let x=M;
@@ -24,29 +30,60 @@ async function pdfSheet(o){
     doc.setTextColor(0,0,0);doc.setFont('helvetica','bold');doc.setFontSize(12.5);doc.text(title,cx,27.5,{align:'center'});
     doc.setDrawColor(122,31,43);doc.setLineWidth(.7);doc.line(M,33,W-M,33);doc.setDrawColor(201,162,75);doc.setLineWidth(.3);doc.line(M,34.2,W-M,34.2);
   };
-  const kv=(k,v,x,y,w)=>{doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(0,0,0);doc.text(k,x,y);
-    doc.setFont('helvetica','normal');const t=doc.splitTextToSize(String(v||blank),w);doc.text(t[0],x+27,y);};
+  const kv=(key,v,x,y,w)=>{doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(0,0,0);doc.text(key,x,y);
+    doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize(String(v||blank),w)[0],x+27,y);};
+  const RX=W/2+6,LW=W/2-M-31,RW=W-M-RX-27;
   const info=()=>{
-    kv('Event',e.Name,M,42,152);
-    kv('Date',e.Date?e.Date.split('-').reverse().join('-'):'',M,49,70);kv('Time',(e.Start?T12(e.Start):'')+(e.End?' - '+T12(e.End):''),108,49,60);
-    kv('Department',o.dept,M,56,70);kv('Team',o.team,108,56,60);
-    kv('Venue',e.Venue,M,63,70);kv('Chief Guest',e.ChiefGuest,108,63,60);
+    kv('Event',e.Name,M,42,W-2*M-27);
+    kv('Date',e.Date?e.Date.split('-').reverse().join('-'):'',M,49,LW);kv('Time',(e.Start?T12(e.Start):'')+(e.End?' - '+T12(e.End):''),RX,49,RW);
+    kv('Department',o.dept,M,56,LW);kv('Team',o.team,RX,56,RW);
+    kv('Venue',e.Venue,M,63,LW);kv('Chief Guest',e.ChiefGuest,RX,63,RW);
   };
-  doc.autoTable({head,body,startY:70,theme:'grid',margin:{top:40,left:M,right:M,bottom:20},
+  const signBlock=y=>{doc.setDrawColor(0);doc.setLineWidth(.3);doc.line(M,y,M+55,y);doc.line(W-M-70,y,W-M,y);
+    doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(40,40,40);
+    doc.text('Date',M,y+5);doc.text('Staff In-charge (Name & Signature)',W-M-70,y+5);};
+
+  doc.autoTable({head,body,startY:70,theme:'grid',margin:{top:40,left:M,right:M,bottom:signAll?36:20},
     styles:{fontSize:10,cellPadding:2.4,minCellHeight:9,lineColor:[150,150,150],lineWidth:.2,valign:'middle',textColor:[20,20,20]},
     headStyles:{fillColor:[122,31,43],textColor:255,halign:'center',fontStyle:'bold'},columnStyles:cols,
     alternateRowStyles:{fillColor:[252,250,247]},
-    didDrawPage:d=>{drawHead();if(d.pageNumber===1)info();}});
-  if(o.sign){
+    didDrawPage:d=>{drawHead();if(d.pageNumber===1)info();if(signAll)signBlock(H-26);}});
+  if(sign&&!signAll){
     let y=doc.lastAutoTable.finalY+22;
     if(y>H-30){doc.addPage();drawHead();y=60;}
-    doc.setDrawColor(0);doc.setLineWidth(.3);
-    doc.line(M,y,M+60,y);doc.line(W-M-70,y,W-M,y);
-    doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(40,40,40);
-    doc.text('Date',M,y+5);doc.text('Staff In-charge (Name & Signature)',W-M-70,y+5);
+    signBlock(y);
   }
   const n=doc.getNumberOfPages();
   for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120,120,120);doc.setFont('helvetica','normal');
     doc.text('Page '+i+' of '+n,W/2,H-8,{align:'center'});doc.text('Generated by SSL Outreach Manager',M,H-8);}
-  doc.save((isS?'Student':'Participant')+'_Attendance_'+String(o.dept||'').replace(/\s+/g,'')+'_'+(o.team||'')+(e.Date?'_'+e.Date:'')+'.pdf');
+  doc.save((isS?'Student':'Participant')+'_Attendance_'+String(o.dept||'').replace(/\s+/g,'')+'_'+String(o.team||'').replace(/\s+/g,'')+(e.Date?'_'+e.Date:'')+'.pdf');
+}
+
+/* options dialog shown before every download */
+function sheetDialog(o){
+  const stu=o.kind==='student',key='ssl_sheet_'+o.kind;let sv={};try{sv=JSON.parse(store.getItem(key)||'{}')}catch(x){}
+  const on=sv.cols||(stu?[]:['Age','Gender','Contact No.']);
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="mbox"><h3><i class="fa-solid fa-file-pdf"></i> ${stu?'Student':'Participant'} attendance sheet</h3>
+  <p class=muted>${E(o.dept)} / ${E(o.team)}${o.event?' · '+E(o.event.Name):''}${stu?' · '+o.students.length+' students':''}</p>
+  <h4>Columns</h4><p class=muted>${stu?'S.No, Register No., Name':'S.No, Name'} and Signature are always included. Tick to add more:</p>
+  <div class=opts>${SHEET_COLS.map(c=>`<label class=chip><input type=checkbox class=so_c value="${E(c)}" ${on.indexOf(c)>=0?'checked':''}> ${E(c)}</label>`).join('')}</div>
+  <input id=so_custom placeholder="Your own columns, comma separated (e.g. Blood group, Village)" value="${E(sv.custom||'')}">
+  ${stu?'':`<label>Number of blank rows</label><input id=so_rows type=number min=10 max=300 value="${+sv.rows||40}">`}
+  <h4>Staff in-charge signature</h4>
+  <label class=inl><input type=checkbox id=so_sign ${sv.sign===false?'':'checked'}> Signature line at the end of the sheet</label>
+  <label class=inl><input type=checkbox id=so_all ${sv.all?'checked':''}> Signature line at the bottom of every page</label>
+  <div class=btns><button id=so_go><i class="fa-solid fa-download"></i> Download PDF</button><button class=l id=so_x>Cancel</button></div></div>`;
+  document.body.appendChild(m);
+  m.onclick=ev=>{if(ev.target===m)m.remove();};
+  m.querySelector('#so_x').onclick=()=>m.remove();
+  m.querySelector('#so_go').onclick=async()=>{
+    const cols=[...m.querySelectorAll('.so_c:checked')].map(x=>x.value),custom=m.querySelector('#so_custom').value,
+      extra=cols.concat(custom.split(',').map(x=>x.trim()).filter(Boolean)).slice(0,6),
+      sign=m.querySelector('#so_sign').checked,all=m.querySelector('#so_all').checked,
+      rows=stu?0:Math.min(300,Math.max(10,+m.querySelector('#so_rows').value||40));
+    store.setItem(key,JSON.stringify({cols:cols,custom:custom,sign:sign,all:all,rows:rows}));
+    m.remove();
+    await pdfSheet(Object.assign({},o,{extra:extra,sign:sign,signAll:all,blank:rows}));
+  };
 }

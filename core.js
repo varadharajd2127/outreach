@@ -22,7 +22,7 @@ function ov(msg){let o=document.getElementById('ov');if(!o){o=document.createEle
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.classList.add('out'),2200);setTimeout(()=>t.remove(),2800);}
 function lightbox(u){const o=document.createElement('div');o.className='lb';o.innerHTML='<img src="'+u+'">';o.onclick=()=>o.remove();document.body.appendChild(o);}
 function countUps(){document.querySelectorAll('[data-count]').forEach(el=>{const n=+el.dataset.count,t0=performance.now();
-  const step=t=>{const p=Math.min(1,(t-t0)/1200);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);});}
+  const step=t=>{const p=Math.min(1,(t-t0)/1200);el.textContent=Math.round(n*(1-Math.pow(1-p,3)))+(el.dataset.suffix||'');if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);});}
 const skel=(n=3)=>Array(n).fill('<div class="card skel"><i></i><i></i><i></i></div>').join('');
 const T12=t=>{if(!t)return'';const p=t.split(':'),H=+p[0];return (H%12||12)+':'+p[1]+' '+(H<12?'AM':'PM');};
 let PROXY=false;   // true when Drive link-sharing is blocked: images are then served through the app

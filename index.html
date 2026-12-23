@@ -1,50 +1,52 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>School of Service Learning · Outreach | Loyola College (Autonomous), Chennai</title><meta name="description" content="Outreach programme of the School of Service Learning, Loyola College (Autonomous), Chennai. Upcoming and completed community events.">
+<title>School of Service Learning · Outreach | Loyola College (Autonomous), Chennai</title>
+<meta name="description" content="Outreach programme of the School of Service Learning, Loyola College (Autonomous), Chennai. Upcoming and completed community events.">
 <link rel="icon" href="/loyola.png" type="image/png"><link rel="apple-touch-icon" href="/loyola.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="style.css"></head>
 <body class="home">
 <header class="topnav"><a class="brand" href="#top"><img src="/loyola.png" alt="Loyola College"><div><b>Loyola College</b><small>School of Service Learning</small></div></a>
-<nav><a href="#upcoming">Upcoming</a><a href="#completed">Completed</a><a href="#teams">Teams</a><a href="#departments">Departments</a><a href="#about">About</a></nav>
-<a class="btn sm" href="login.html">Staff Login</a></header>
+<nav><a href="#upcoming">Upcoming</a><a href="#completed">Completed</a><a href="#impact">Impact</a><a href="#teams">Teams</a><a href="#about">About</a></nav>
+<a class="btn sm" href="login.html"><i class="fa-solid fa-user-lock"></i> Staff Login</a></header>
 
 <section class="hero" id="top">
 <img class="logo fx" src="/loyola.png" alt="Loyola College logo">
 <h1 class="fx d1">School of Service Learning</h1>
-<p class="gold fx d2">Outreach Programme</p>
+<p class="kicker fx d2">Outreach Programme</p>
 <p class="sub fx d3">Loyola College (Autonomous), Chennai</p>
-<div class="cta fx d4"><a class="btn gold" href="#upcoming">Upcoming Events</a><a class="btn ghost" href="#completed">Past Events</a></div>
+<div class="cta fx d4"><a class="btn gold" href="#upcoming"><i class="fa-solid fa-calendar-check"></i> Upcoming Events</a><a class="btn ghost" href="#completed"><i class="fa-solid fa-clock-rotate-left"></i> Completed Events</a></div>
 </section>
 
 <div class="stats">
-<div class="stat"><b id="s1" data-count="0">0</b><span>Total Events</span></div>
-<div class="stat"><b id="s2" data-count="0">0</b><span>Upcoming</span></div>
-<div class="stat"><b id="s3" data-count="0">0</b><span>Completed</span></div>
-<div class="stat"><b data-count="4">0</b><span>Departments</span></div>
+<div class="stat"><span class="sico"><i class="fa-solid fa-calendar-days"></i></span><b id="s1" data-count="0">0</b><span>Total Events</span></div>
+<div class="stat"><span class="sico"><i class="fa-solid fa-hourglass-half"></i></span><b id="s2" data-count="0">0</b><span>Upcoming</span></div>
+<div class="stat"><span class="sico"><i class="fa-solid fa-circle-check"></i></span><b id="s3" data-count="0">0</b><span>Completed</span></div>
+<div class="stat"><span class="sico"><i class="fa-solid fa-building-columns"></i></span><b id="s4" data-count="4">0</b><span>Departments</span></div>
 </div>
 
 <div class="wrap">
-<section class="sec" id="upcoming"><div class="sec-h reveal"><h2>Upcoming Events</h2><p>Join us at our next community outreach programmes</p></div>
+<section class="sec" id="upcoming"><div class="sec-h reveal"><span class="sic"><i class="fa-solid fa-calendar-check"></i></span><h2>Upcoming Events</h2><p>Join us at our next community outreach programmes</p></div>
 <select id="hd" class="filter" onchange="homeDraw()"><option value="">All departments</option></select>
 <div class="evgrid" id="up"></div></section>
 
-<section class="sec" id="completed"><div class="sec-h reveal"><h2>Completed Events</h2><p>A look back at the lives we have touched</p></div>
+<section class="sec" id="completed"><div class="sec-h reveal"><span class="sic"><i class="fa-solid fa-clock-rotate-left"></i></span><h2>Completed Events</h2><p>A look back at the lives we have touched</p></div>
 <div class="evgrid" id="done"></div></section>
 
 <section class="sec" id="impact"></section>
 
-<section class="sec" id="teams"><div class="sec-h reveal"><h2>Our Outreach Teams</h2><p>Every department runs the same outreach teams</p></div>
-<div class="teamgrid reveal" id="teamgrid"><div class="team"><i>👴</i><b>Elders</b></div><div class="team"><i>👩</i><b>Women</b></div><div class="team"><i>🧒</i><b>Children</b></div><div class="team"><i>🧑‍🎓</i><b>Youth</b></div><div class="team"><i>🩺</i><b>Health</b></div></div></section>
+<section class="sec" id="teams"><div class="sec-h reveal"><span class="sic"><i class="fa-solid fa-people-group"></i></span><h2>Our Outreach Teams</h2><p>Every department runs the same outreach teams</p></div>
+<div class="teamgrid reveal" id="teamgrid"><div class="team"><i class="fa-solid fa-person-cane"></i><b>Elders</b></div><div class="team"><i class="fa-solid fa-person-dress"></i><b>Women</b></div><div class="team"><i class="fa-solid fa-children"></i><b>Children</b></div><div class="team"><i class="fa-solid fa-user-graduate"></i><b>Youth</b></div><div class="team"><i class="fa-solid fa-heart-pulse"></i><b>Health</b></div></div></section>
 
-<section class="sec" id="departments"><div class="sec-h reveal"><h2>Departments &amp; Venues</h2><p>Four departments, two outreach venues</p></div>
-<div class="deptgrid reveal" id="deptlist"><div class="dept"><h4>Viscom</h4><p class="muted">📍 RK Puram</p></div><div class="dept"><h4>Advanced Zoology</h4><p class="muted">📍 RK Puram</p></div><div class="dept"><h4>English</h4><p class="muted">📍 Saidapet</p></div><div class="dept"><h4>Mathematics</h4><p class="muted">📍 Saidapet</p></div></div></section>
+<section class="sec" id="departments"><div class="sec-h reveal"><span class="sic"><i class="fa-solid fa-building-columns"></i></span><h2>Departments &amp; Venues</h2><p>Four departments, two outreach venues</p></div>
+<div class="deptgrid reveal" id="deptlist"><div class="dept"><h4>Viscom</h4><p class="muted"><i class="fa-solid fa-location-dot"></i> RK Puram</p></div><div class="dept"><h4>Advanced Zoology</h4><p class="muted"><i class="fa-solid fa-location-dot"></i> RK Puram</p></div><div class="dept"><h4>English</h4><p class="muted"><i class="fa-solid fa-location-dot"></i> Saidapet</p></div><div class="dept"><h4>Mathematics</h4><p class="muted"><i class="fa-solid fa-location-dot"></i> Saidapet</p></div></div></section>
 
-<section class="sec" id="about"><div class="sec-h reveal"><h2>About the Programme</h2></div>
+<section class="sec" id="about"><div class="sec-h reveal"><span class="sic"><i class="fa-solid fa-hand-holding-heart"></i></span><h2>About the Programme</h2></div>
 <p class="about reveal">The School of Service Learning at Loyola College (Autonomous), Chennai, connects classroom learning with service to the community. Through the outreach programme, student teams from four departments organise events for the communities they serve &mdash; learning by serving, and serving with purpose.</p></section>
 </div>
 
-<footer class="foot"><img src="/loyola.png" alt=""><br>&copy; Loyola College (Autonomous), Chennai &middot; School of Service Learning<br><a href="login.html">Staff login</a></footer>
+<footer class="foot"><img src="/loyola.png" alt=""><br>&copy; Loyola College (Autonomous), Chennai &middot; School of Service Learning<br><a href="login.html"><i class="fa-solid fa-user-lock"></i> Staff login</a></footer>
 <script src="config.js"></script><script src="core.js"></script><script src="stats.js"></script><script src="home.js"></script>
 </body></html>
