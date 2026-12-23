@@ -41,6 +41,7 @@ async function adDrive(){
   $('#ad').innerHTML=`<div class=card><h4>📁 Google Drive storage</h4>
   <p>Files are saved by the account: <b>${E(d.runAs)}</b></p>
   <p>Current folder: ${d.ok?`<a target=_blank href="${E(d.url)}">📁 ${E(d.name)}</a>`:`<span class=warn>${E(d.error||'Not set yet – a default folder will be created in the account above.')}</span>`}</p>
+  <p>Public link sharing: ${d.proxy?'<span class=warn>blocked by your Google settings — images are served through the app instead</span>':'<span class=ok>not blocked so far</span>'}</p>
   <label>Paste the Drive folder link</label><input id=dfl placeholder="https://drive.google.com/drive/folders/…"><button onclick=dfSave()>Save folder</button>
   <p class=muted>The folder must be owned by, or shared as <b>Editor</b> with, the account shown above. Event folders are created inside it as Year / Department / Team / Event.</p></div>
   <div class=card><h4>👤 File ownership (optional)</h4><p class=muted>Give ownership of every uploaded file and folder to one person (same college domain only), e.g. the staff in-charge. Leave empty to keep files owned by ${E(d.runAs)}.</p>
