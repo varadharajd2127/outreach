@@ -6,14 +6,16 @@ function bars(o,sort){let en=Object.entries(o||{});if(sort)en.sort((a,b)=>b[1]-a
   return en.map(([k,v],i)=>`<div class=bar><i style="width:${v/mx*100}%;animation-delay:${i*.07}s"></i><span>${E(k)}</span><b>${v}</b></div>`).join('')||'<small class=muted>No data yet</small>';}
 function donut(parts,total,top,sub){
   const R=52,C=2*Math.PI*R;let off=0;
-  const segs=total?parts.filter(p=>p.v>0).map(p=>{const l=p.v/total*C,s=`<circle class=seg cx=70 cy=70 r=${R} stroke="${p.c}" style="--l:${l.toFixed(2)};--c:${C.toFixed(2)};--o:${off.toFixed(2)}"/>`;off+=l;return s;}).join(''):'';
-  return `<svg viewBox="0 0 140 140" class=donut><circle class=trk cx=70 cy=70 r=${R}/>${segs}<text x=70 y=71 class=dn>${top}</text><text x=70 y=89 class=ds>${sub}</text></svg>`;}
+  const segs=total?parts.filter(p=>p.v>0).map(p=>{const l=p.v/total*C,t=`<circle class="seg" cx="70" cy="70" r="${R}" stroke="${p.c}" style="--l:${l.toFixed(2)};--c:${C.toFixed(2)};stroke-dashoffset:-${off.toFixed(2)}"></circle>`;off+=l;return t;}).join(''):'';
+  return `<svg viewBox="0 0 140 140" class="donut"><circle class="trk" cx="70" cy="70" r="${R}"></circle>${segs}<text x="70" y="71" class="dn">${top}</text><text x="70" y="89" class="ds">${sub}</text></svg>`;}
 const medal=i=>i<3?`<i class="fa-solid fa-medal" style="color:${['#d4a017','#9aa3ad','#b4693a'][i]}"></i>`:`<span class=rk>${i+1}</span>`;
+function statKpis(s){
+  const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),bs=s.byStatus||{},total=s.total,up=bs.Upcoming||0;
+  return [['fa-calendar-days','Total events',total,'#7a1f2b'],['fa-hourglass-half','Upcoming',up,'#c9a24b'],['fa-circle-check','Completed',total-up,'#15803d'],
+    ['fa-box-archive','Archived',bs.Archived||0,'#1d4ed8'],['fa-user-graduate','Students',sum(s.studs),'#7c3aed'],['fa-people-group','Active teams',Object.keys(s.byTeam||{}).length,'#0d9488']];}
 function statHtml(s){
   const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),bs=s.byStatus||{};
-  const total=s.total,up=bs.Upcoming||0,arch=bs.Archived||0,done=total-up,students=sum(s.studs),teamsActive=Object.keys(s.byTeam||{}).length;
-  const kpi=[['fa-calendar-days','Total events',total,'#7a1f2b'],['fa-hourglass-half','Upcoming',up,'#c9a24b'],['fa-circle-check','Completed',done,'#15803d'],
-    ['fa-box-archive','Archived',arch,'#1d4ed8'],['fa-user-graduate','Students',students,'#7c3aed'],['fa-people-group','Active teams',teamsActive,'#0d9488']];
+  const kpi=statKpis(s),total=s.total,up=bs.Upcoming||0,arch=bs.Archived||0,done=total-up;
   const sts=Object.entries(bs),pct=done?Math.round(arch/done*100):0;
   const teamRank=Object.entries(s.byTeam||{}).sort((a,b)=>b[1]-a[1]),mxT=Math.max(1,...teamRank.map(x=>x[1]));
   const months=Object.entries(s.byMonth||{}),mxM=Math.max(1,...months.map(x=>x[1]));
@@ -32,4 +34,10 @@ function statHtml(s){
   ${guests.length?`<div class=card><h4><i class="fa-solid fa-user-tie"></i> Chief guests</h4>${guests.map(([k,v])=>`<div class=gst><i class="fa-solid fa-star"></i>${E(k)}${v>1?` <span class="b y"><i class="fa-solid fa-repeat"></i> ${v} times</span>`:''}</div>`).join('')}</div>`:''}
   <div class=card><h4><i class="fa-solid fa-triangle-exclamation"></i> Teams with no event yet</h4>${s.noEvent.length?s.noEvent.map(x=>`<span class="b r">${E(x)}</span>`).join(''):'<small class=muted><i class="fa-solid fa-party-horn"></i> All teams have held events</small>'}</div>
   </div>`;}
-async function statView(){$('#main').innerHTML=skel(3);const s=await run(call('stats'));if(s){$('#main').innerHTML=statHtml(s);countUps();}}
+async function statView(){
+  $('#main').innerHTML=skel(3);
+  const [s,ev]=await Promise.all([run(call('stats')),run(call('listEvents'))]);
+  if(!s)return;REP={stats:s,events:ev||[]};
+  $('#main').innerHTML=`<div class=repbar><div><b><i class="fa-solid fa-file-lines"></i> Statistical report</b><small>Download the figures shown below</small></div>
+  <div><button onclick="reportPdf()"><i class="fa-solid fa-file-pdf"></i> PDF report</button><button class=l onclick="reportXlsx()"><i class="fa-solid fa-file-excel"></i> Excel</button></div></div>`+statHtml(s);
+  countUps();}
