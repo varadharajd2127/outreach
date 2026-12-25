@@ -1,13 +1,28 @@
+const badgeOne=e=>`<span class="b ${e.status==='Archived'?'s':e.overdue?'r':e.status==='Upcoming'?'y':e.done?'g':'r'}">${e.status}${e.overdue?' · overdue':''}</span>`;
 const badge=e=>`<span class="b ${e.status==='Archived'?'s':e.overdue?'r':e.status==='Upcoming'?'y':e.done?'g':'r'}">${e.status}${e.overdue?' · overdue':''}</span>`+
   [['stu','Student att.'],['par','Participant att.'],['photos','Photos'],['report','Report']].map(k=>`<span class="b ${e.docs[k[0]]?'g':''}">${e.docs[k[0]]?'✓':'○'} ${k[1]}</span>`).join('');
 
+const ST_ALL=['Upcoming','Pending documentation','Ready to archive','Archived'];
+const docDots=e=>[['stu','fa-user-check','Student attendance'],['par','fa-people-group','Participant attendance'],['photos','fa-image','Photos'],['report','fa-file-pdf','Report']]
+  .map(k=>`<i class="fa-solid ${k[1]} ${e.docs[k[0]]?'dok':'dno'}" title="${k[2]}${e.docs[k[0]]?' ✓':' – pending'}"></i>`).join(' ');
+const evTags=e=>`<div class=tags><span class=tag>${E(e.Dept)}</span><span class="tag t2">${E(e.Team)}</span></div>`;
 async function evList(){
   const m=$('#main');m.innerHTML=skel(3);const ev=await run(call('listEvents'));if(!ev)return;EV=ev;
-  m.innerHTML=`<div class=toolbar><input id=q placeholder="🔍 Search events…" oninput=evDraw()><select id=fs onchange=evDraw()><option value="">All status</option>${['Upcoming','Pending documentation','Ready to archive','Archived'].map(s=>`<option>${s}</option>`).join('')}</select></div><div id=el></div>`;evDraw();}
-function evDraw(){const q=$('#q').value.toLowerCase(),s=$('#fs').value;
-  $('#el').innerHTML=EV.filter(e=>(!s||e.status===s)&&(e.Name+e.Dept+e.Team+e.ChiefGuest).toLowerCase().includes(q)).map(e=>
-  `<div class="card ev-row" onclick="evOpen('${e.ID}')">${e.InvitationId?`<img class=ev-th loading=lazy src="${thumb(e.InvitationId,200)}">`:'<div class=ev-th>📅</div>'}
-  <div><b>${E(e.Name)}</b><br><small class=muted>${e.Date} · ${T12(e.Start)} · ${E(e.Dept)} / ${E(e.Team)}<br>📍 ${E(e.Venue)}</small><br>${badge(e)}</div></div>`).join('')||'<div class=empty>No events found.</div>';}
+  m.innerHTML='<div id=fbEv></div><div id=el></div>';
+  $('#fbEv').innerHTML=fbHtml('ev',{cb:'evDraw',placeholder:'Search events, chief guest…',depts:uniq(ev.map(e=>e.Dept)),teams:uniq(ev.map(e=>e.Team)),
+    venues:uniq(ev.map(e=>e.Venue)),statuses:ST_ALL,views:[['list','List','fa-list'],['table','Table','fa-table'],['cal','Calendar','fa-calendar-days']],
+    sorts:[['new','Newest first'],['old','Oldest first'],['name','Name A–Z']]});
+  fbBadge('ev');evDraw();}
+function evDraw(){
+  const f=fbSort('ev',fbFilter('ev',EV)),v=FS.ev.view,box=$('#el');fbCount('ev',f.length,EV.length,'events');
+  if(!f.length&&v!=='cal'){box.innerHTML='<div class=empty><i class="fa-regular fa-calendar"></i> No events match your filters.</div>';return;}
+  if(v==='cal'){box.innerHTML=calHtml('ev',f,'evDraw');return;}
+  if(v==='table'){box.innerHTML=`<div class=tw><table class=tbl><thead><tr><th>Date</th><th>Event</th><th>Department</th><th>Team</th><th>Venue</th><th>Chief guest</th><th>Status</th><th>Docs</th></tr></thead><tbody>${f.map(e=>
+    `<tr><td style="white-space:nowrap">${fmtD(e.Date)}<br><small class=muted>${T12(e.Start)}</small></td><td><a href="event.html?id=${encodeURIComponent(e.ID)}">${E(e.Name)}</a></td><td>${E(e.Dept)}</td><td>${E(e.Team)}</td><td>${E(e.Venue)}</td><td>${E(e.ChiefGuest||'—')}</td><td>${badgeOne(e)}</td><td style="white-space:nowrap">${docDots(e)}</td></tr>`).join('')}</tbody></table></div>`;return;}
+  box.innerHTML=f.map(e=>{const p=e.Date.split('-');
+    return `<a class="lrow" href="event.html?id=${encodeURIComponent(e.ID)}"><div class=ldate><b>${+p[2]}</b><span>${MONTHS_FULL[+p[1]-1].slice(0,3)}</span><small>${p[0]}</small></div>
+    <div class=lmain><b>${E(e.Name)}</b>${evTags(e)}<small><i class="fa-solid fa-clock"></i> ${T12(e.Start)} · <i class="fa-solid fa-location-dot"></i> ${E(e.Venue)}</small><div style="margin-top:4px">${badge(e)}</div></div>
+    <i class="fa-solid fa-chevron-right lchev"></i></a>`;}).join('');}
 
 /* ----- in-charges: pick from the team's students ----- */
 function icInit(id,list,names){

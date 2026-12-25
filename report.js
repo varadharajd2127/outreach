@@ -41,6 +41,7 @@ async function reportPdf(){
     head();y=38;
     doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(70,70,70);
     doc.text('Scope: '+repScope(),M,y);doc.text('Generated on '+new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'})+' by '+ME.u.Name,W-M,y,{align:'right'});y+=7;
+    if(REP.filters){doc.setFontSize(9);doc.setTextColor(122,31,43);const t=doc.splitTextToSize('Filters applied: '+REP.filters,W-2*M);doc.text(t,M,y);y+=t.length*4.6+2;doc.setFontSize(9.5);}
 
     // KPI boxes (3 x 2)
     const k=statKpis(s),bw=(W-2*M-8)/3;
@@ -92,7 +93,7 @@ function reportXlsx(){
   const kv=(h,o,sort)=>{let en=Object.entries(o||{});if(sort)en.sort((a,b)=>b[1]-a[1]);return [h].concat(en.map(x=>[x[0],x[1]]));};
   const mo={};Object.keys(s.byMonth||{}).forEach(x=>mo[monLabel(x)]=s.byMonth[x]);
   const sheets=[
-    ['Summary',[['Scope',repScope()],['Generated',new Date().toLocaleString('en-GB')],[],['Metric','Value']].concat(statKpis(s).map(k=>[k[1],k[2]]))],
+    ['Summary',[['Scope',repScope()],['Filters',REP.filters||'None'],['Generated',new Date().toLocaleString('en-GB')],[],['Metric','Value']].concat(statKpis(s).map(k=>[k[1],k[2]]))],
     ['By Status',kv(['Status','Events'],s.byStatus)],
     ['By Department',kv(['Department','Events'],s.byDept,1)],
     ['By Team',kv(['Team','Events'],s.byTeam,1)],

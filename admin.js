@@ -1,12 +1,21 @@
 function admin(){$('#main').innerHTML=`<div class=row><button class=l onclick=adUsers()>Users</button><button class=l onclick=adTeams()>Teams</button><button class=l onclick=adVenues()>Venues</button><button class=l onclick=adDrive()>Drive</button><button class=l onclick=adDates()>Dates</button><button class=l onclick=adPublic()>Public</button></div><div id=ad></div>`;adUsers();}
 const dOpts=all=>(all?'<option value=ALL>All departments</option>':'')+ME.depts.map(d=>`<option>${E(d.Dept)}</option>`).join('');
 const tOpts=all=>(all?'<option value=ALL>All teams</option>':'')+ME.teams.map(t=>`<option>${t}</option>`).join('');
-async function adUsers(){const us=await run(call('listUsers'));if(!us)return;
-  $('#ad').innerHTML=`<div class=card><h4>Create / update account</h4><input id=ue type=email placeholder=Email><input id=un placeholder=Name>
+let US=[];
+const ROLE_NAME={ADMIN:'Coordinator',LEADER:'Department Leader',TEAM:'Team Leader'};
+async function adUsers(){const us=await run(call('listUsers'));if(!us)return;US=us;
+  $('#ad').innerHTML=`<div class=card><h4><i class="fa-solid fa-user-plus"></i> Create / update account</h4><input id=ue type=email placeholder=Email><input id=un placeholder=Name>
   <select id=ur><option value=ADMIN>Outreach Coordinator</option><option value=LEADER>Department Leader</option><option value=TEAM selected>Team Leader</option></select>
   <div class=row><select id=ud>${dOpts()}</select><select id=ut>${tOpts()}</select></div><input id=up placeholder="Temporary password (new accounts)"><button onclick=usave()>Save</button></div>
-  ${us.map(u=>`<div class=card><b>${E(u.Name)}</b> <small>${E(u.Email)}</small><br>${u.Role} ${E(u.Dept)} ${E(u.Team)} ${u.Active==='Y'?'':'<span class="b r">inactive</span>'}<br>
-  <button class=l onclick="uact('${E(u.Email)}','${u.Active==='Y'?'N':'Y'}')">${u.Active==='Y'?'Deactivate':'Activate'}</button><button class=l onclick="upw('${E(u.Email)}')">Reset password</button></div>`).join('')}`;}
+  <div id=fbUs></div><div id=ulist></div>`;
+  $('#fbUs').innerHTML=fbHtml('us',{fields:['q','dept','team','status'],cb:'usDraw',placeholder:'Search name, email…',depts:uniq(us.map(u=>u.Dept)),teams:uniq(us.map(u=>u.Team)),statuses:['Coordinator','Department Leader','Team Leader','Inactive']});
+  fbBadge('us');usDraw();}
+function usDraw(){
+  const f=fbFilter('us',US,{text:u=>u.Name+' '+u.Email+' '+u.Dept+' '+u.Team,date:()=>undefined,venue:()=>undefined,dept:u=>u.Dept||'',team:u=>u.Team||'',status:u=>u.Active==='Y'?ROLE_NAME[u.Role]:'Inactive'});
+  fbCount('us',f.length,US.length,'accounts');
+  $('#ulist').innerHTML=f.map(u=>`<div class=card><b>${E(u.Name)}</b><br><small class=muted>${E(u.Email)}</small>
+  <div class=tags><span class="tag t3">${ROLE_NAME[u.Role]}</span>${u.Dept?`<span class=tag>${E(u.Dept)}</span>`:''}${u.Team?`<span class="tag t2">${E(u.Team)}</span>`:''}${u.Active==='Y'?'':'<span class="b r">inactive</span>'}</div>
+  <button class=l onclick="uact('${E(u.Email)}','${u.Active==='Y'?'N':'Y'}')">${u.Active==='Y'?'Deactivate':'Activate'}</button><button class=l onclick="upw('${E(u.Email)}')">Reset password</button></div>`).join('')||'<div class=empty>No accounts match.</div>';}
 async function usave(){if(await run(call('saveUser',{email:$('#ue').value,name:$('#un').value,role:$('#ur').value,dept:$('#ud').value,team:$('#ut').value,pw:$('#up').value})))adUsers();}
 const uact=async(e,v)=>{if(await run(call('setActive',e,v)))adUsers();};
 const upw=async e=>{const p=prompt('New temporary password (6+ chars)');if(p&&await run(call('resetPw',e,p)))alert('Done');};

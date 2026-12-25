@@ -10,7 +10,7 @@ const notFound=m=>`<div class="card" style="text-align:center;margin-top:40px"><
 function heroHtml(x){
   return `<div class="evhero card">
   <div class=evimg>${x.Inv?`<img src="${thumb(x.Inv,1000)}" onclick="lightbox('${thumb(x.Inv,1800)}')" alt="Invitation">`:'<div class=ev-ph><img src="/loyola.png" alt=""></div>'}</div>
-  <div class=evinfo><span class=tag>${E(x.Dept)} · ${E(x.Team)}</span> <span class="b ${x.Upcoming?'y':'g'}">${x.Upcoming?'Upcoming':'Completed'}</span>
+  <div class=evinfo><div class=tags><span class=tag>${E(x.Dept)}</span><span class="tag t2">${E(x.Team)}</span><span class="b ${x.Upcoming?'y':'g'}" style="margin:0">${x.Upcoming?'Upcoming':'Completed'}</span></div>
   <h1>${E(x.Name)}</h1>
   <ul class=facts><li><i class="fa-solid fa-calendar-day"></i> <b>${fmtDate(x.Date)}</b></li><li><i class="fa-solid fa-clock"></i> ${T12(x.Start)}${x.End?' – '+T12(x.End):''}</li><li><i class="fa-solid fa-location-dot"></i> ${E(x.Venue)}</li>${x.ChiefGuest?`<li><i class="fa-solid fa-user-tie"></i> Chief guest: <b>${E(x.ChiefGuest)}</b></li>`:''}</ul>
   <div class=btns>${x.Inv?`<a class="btn l" target=_blank href="${fl(x.Inv)}">Open invitation</a>`:''}${x.Report?`<a class=btn target=_blank href="${fl(x.Report)}">📄 Event report</a>`:''}<button class=l onclick=shareEv()>🔗 Share</button></div></div></div>`;}
@@ -29,6 +29,7 @@ async function evInit(){
 }
 
 /* ---------- staff panel ---------- */
+const drv=(label,id,icon)=>id?`<a class=dlink target=_blank href="${fl(id)}"><i class="fa-solid ${icon}"></i> ${label}<i class="fa-solid fa-arrow-up-right-from-square go"></i></a>`:`<span class="dlink off"><i class="fa-solid ${icon}"></i> ${label}<small>pending</small></span>`;
 const fileLink=(id,t)=>id?`<a target=_blank href="${fl(id)}">📎 ${t}</a>`:'<small class=muted>Not uploaded yet</small>';
 function renderStaff(){
   const d=D,e=d.e,A=ME.u.Role==='ADMIN',ed=d.canEdit&&(e.Archived!=='Y'||A),dc=d.canEdit&&d.open&&e.Archived!=='Y';
@@ -36,12 +37,16 @@ function renderStaff(){
   const up=(inp,kind)=>dc?`<input id=${inp} type=file accept="application/pdf,image/*"><button onclick="upDoc('${kind}','${inp}')">⬆ Upload</button>`:'';
   $('#ep').innerHTML=heroHtml(N(e))+`<div id=staff><div class=staffbar>🔒 Staff panel — visible only to authorised staff</div>
   <div class=card><h4>Documentation status</h4>${badge(e)}</div>
+  <div class=card><h4><i class="fa-brands fa-google-drive"></i> Drive links</h4>
+  ${e.FolderId?`<a class="btn l" target=_blank href="https://drive.google.com/drive/folders/${E(e.FolderId)}"><i class="fa-solid fa-folder-open"></i> Open event folder</a>`:''}
+  <div class=dlinks>${drv('Invitation',e.InvitationId,'fa-envelope-open-text')}${drv('Student attendance',e.StudentAttId,'fa-user-check')}${drv('Participant attendance',e.ParticipantAttId,'fa-people-group')}${drv('Report',e.ReportId,'fa-file-pdf')}
+  ${[1,2,3,4].map(n=>drv('Photo '+n,e.Photos[n-1],'fa-image')).join('')}</div><p class=muted>Photos are saved inside the <b>Photos</b> folder of the event folder.</p></div>
   <div class=card><h4>Event in-charges &amp; duties</h4><div id=ic></div>${ed?'<button onclick=saveIC()>Save in-charges</button>':''}</div>
   <div class=card><h4><i class="fa-solid fa-print"></i> Attendance sheets (PDF)</h4><p class=muted>Choose the columns you need, download and print, get signatures at the event, then upload the scan or photo below.</p>
   <div class=btns><button class=l onclick="sheetPdf('student')"><i class="fa-solid fa-file-pdf"></i> Student sheet</button><button class=l onclick="sheetPdf('participant')"><i class="fa-solid fa-file-pdf"></i> Participant sheet</button></div></div>
   <div class=card><h4>1 · Student attendance</h4>${fileLink(e.StudentAttId,'View uploaded student attendance')}${dc?'<br>':''}${up('f1','student')}</div>
   <div class=card><h4>2 · Participant attendance</h4>${fileLink(e.ParticipantAttId,'View uploaded participant attendance')}${dc?'<br>':''}${up('f2','participant')}</div>
-  <div class=card><h4>3 · Photos (exactly 4)</h4><div class=ph>${e.Photos.map(p=>`<img src="${thumb(p,500)}" onclick="lightbox('${thumb(p,1600)}')">`).join('')}</div>
+  <div class=card><h4>3 · Photos (exactly 4)</h4><div class=ph>${e.Photos.map((p,i)=>`<figure class=pf><img src="${thumb(p,500)}" onclick="lightbox('${thumb(p,1600)}')" alt="Photo ${i+1}"><figcaption><a target=_blank href="${fl(p)}"><i class="fa-solid fa-arrow-up-right-from-square"></i> Photo ${i+1} in Drive</a></figcaption></figure>`).join('')}</div>
   ${dc?'<input id=pf type=file accept="image/*" multiple><button onclick=savePh()>⬆ Upload 4 photos</button>':''}</div>
   <div class=card><h4>4 · Event report (PDF)</h4>${fileLink(e.ReportId,'Open report')}${dc?'<br><input id=rp type=file accept=application/pdf><button onclick=saveRep()>⬆ Upload report</button>':''}</div>
   <div class=card>${ed&&e.status==='Ready to archive'?'<button onclick=arch()>📦 Move to archive</button>':''}
